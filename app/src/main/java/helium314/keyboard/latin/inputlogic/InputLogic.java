@@ -256,11 +256,14 @@ public final class InputLogic {
         } else {
             addToHistoryIfEmoji(rawText, settingsValues); // add emoji before resetting, otherwise lastComposedWord is empty
             resetComposingState(true /* alsoResetLastComposedWord */);
-        }
+                }
         handler.postUpdateSuggestionStrip(InputStyle.TYPING);
         final String text = performSpecificTldProcessingOnTextInput(rawText);
         if (SpaceState.PHANTOM == mSpaceState) {
             insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
+        }
+        if (text != null && text.length() > 0) {
+            helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + text);
         }
         mConnection.commitText(text, 1);
         mConnection.endBatchEdit();
@@ -270,6 +273,7 @@ public final class InputLogic {
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         return inputTransaction;
     }
+
 
     /**
      * A suggestion was picked from the suggestion strip.
@@ -661,9 +665,11 @@ public final class InputLogic {
         // and we enter both of the following if clauses.
         final CharSequence textToCommit = event.getTextToCommit();
         if (!TextUtils.isEmpty(textToCommit)) {
+            helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + textToCommit);
             mConnection.commitText(textToCommit, 1);
             inputTransaction.setDidAffectContents();
         }
+
         if (mWordComposer.isComposingWord()) {
             // Khipro auto-space after suggestion: when user picks a suggestion and starts composing the next word,
             // insert space automatically, but skip it if the next character is punctuation (. , ; : ! ?) or word connector.
@@ -1487,13 +1493,17 @@ public final class InputLogic {
         final int codePointBeforeCursor = mConnection.getCodePointBeforeCursor();
         if (Constants.CODE_SPACE != codePointBeforeCursor) {
             return false;
-        }
+                }
         mConnection.deleteTextBeforeCursor(1);
         final String text = event.getTextToCommit() + " ";
+        if (text != null && text.length() > 0) {
+            helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + text);
+        }
         mConnection.commitText(text, 1);
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         return true;
     }
+
 
     /*
      * Strip a trailing space if necessary and returns whether it's a swap weak space situation.
@@ -1575,7 +1585,7 @@ public final class InputLogic {
         if (length < 2) return false;
         if (lastTwo.charAt(length - 1) != Constants.CODE_SPACE) {
             return false;
-        }
+               }
         // We know there is a space in pos -1, and we have at least two chars. If we have only two
         // chars, isSurrogatePairs can't return true as charAt(1) is a space, so this is fine.
         final int firstCodePoint = Character.isSurrogatePair(lastTwo.charAt(0), lastTwo.charAt(1))
@@ -1586,6 +1596,9 @@ public final class InputLogic {
             mConnection.deleteTextBeforeCursor(1);
             final String textToInsert = inputTransaction.getSettingsValues().mSpacingAndPunctuations
                     .mSentenceSeparatorAndSpace;
+            if (textToInsert != null && textToInsert.length() > 0) {
+                helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + textToInsert);
+            }
             mConnection.commitText(textToInsert, 1);
             inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
             inputTransaction.setRequiresUpdateSuggestions();
@@ -1593,6 +1606,7 @@ public final class InputLogic {
         }
         return false;
     }
+
 
     /**
      * Returns whether this code point can be followed by the double-space-to-period transformation.
@@ -1643,15 +1657,19 @@ public final class InputLogic {
             if (TextUtils.isEmpty(selectedText)) return; // Race condition with the input connection
             mRecapitalizeStatus.start(selectedText.toString(), selectionStart, settingsValues.mLocale,
                     settingsValues.mSpacingAndPunctuations.mSortedWordSeparators);
-        }
+                }
         mConnection.finishComposingText();
         mRecapitalizeStatus.rotate();
         mConnection.setSelection(selectionEnd, selectionEnd);
         mConnection.deleteTextBeforeCursor(numCharsSelected);
         TextPlacement replacement = mRecapitalizeStatus.textReplacement();
+        if (replacement != null && replacement.text != null && replacement.text.length() > 0) {
+            helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + replacement.text);
+        }
         mConnection.commitText(replacement.text, 0);
         mConnection.setSelection(replacement.startPosition, replacement.endPosition());
     }
+
 
     private void performAdditionToUserHistoryDictionary(final SettingsValues settingsValues,
             final String suggestion, @NonNull final NgramContext ngramContext) {
@@ -1943,9 +1961,12 @@ public final class InputLogic {
             textToCommit.setSpan(new SuggestionSpan(mLatinIME, inputTransaction.getSettingsValues().mLocale,
                     suggestions.toArray(new String[0]), 0, null),
                     0, lastCharIndex, 0);
-        }
+                }
 
         if (inputTransaction.getSettingsValues().mSpacingAndPunctuations.mCurrentLanguageHasSpaces) {
+            if (textToCommit != null && textToCommit.length() > 0) {
+                helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + textToCommit);
+            }
             mConnection.commitText(textToCommit, 1);
             if (usePhantomSpace) {
                 mJustRevertedACommit = true;
@@ -1958,6 +1979,7 @@ public final class InputLogic {
             mWordComposer.setComposingWord(codePoints, getCoordinatesForCurrentKeyboard(codePoints));
             setComposingTextInternal(textToCommit, 1);
         }
+
         // Don't restart suggestion yet. We'll restart if the user deletes the separator.
         mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD;
 
@@ -2402,13 +2424,20 @@ public final class InputLogic {
                     + "Connection.getNgramContextFromNthPreviousWord()");
             Log.d(TAG, "commitChosenWord() : NgramContext = " + ngramContext);
             startTimeMillis = SystemClock.elapsedRealtime();
-        }
+                }
 
         if (chosenWordInfo != null && chosenWordInfo.getWordToReplace() != null) {
             // we want to replace more than just the composing span
+            if (chosenWordWithSuggestions != null && chosenWordWithSuggestions.length() > 0) {
+                helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + chosenWordWithSuggestions);
+            }
             mConnection.replaceTextAtCursor(chosenWordInfo.getWordToReplace(), chosenWordWithSuggestions, 1);
-        } else
+        } else {
+            if (chosenWordWithSuggestions != null && chosenWordWithSuggestions.length() > 0) {
+                helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + chosenWordWithSuggestions);
+            }
             mConnection.commitText(chosenWordWithSuggestions, 1);
+        }
 
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
@@ -2448,11 +2477,19 @@ public final class InputLogic {
             final CharSequence afterCursor = mConnection.getTextAfterCursor(1, 0);
             if (afterCursor.length() > 0 && afterCursor.charAt(0) == end) {
                 mConnection.setSelection(mConnection.getExpectedSelectionStart() - 1, mConnection.getExpectedSelectionEnd() + 1);
+                if (selected != null && selected.length() > 0) {
+                    helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + selected);
+                }
                 mConnection.commitText(selected, 1);
                 return;
             }
         }
-        mConnection.commitText(StringUtils.newSingleCodePointString(start) + selected + StringUtils.newSingleCodePointString(end), 1);
+        final String wrappedText = StringUtils.newSingleCodePointString(start) + selected
+                + StringUtils.newSingleCodePointString(end);
+        if (wrappedText.length() > 0) {
+            helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + wrappedText);
+        }
+        mConnection.commitText(wrappedText, 1);
     }
 
     /**
@@ -2626,6 +2663,9 @@ public final class InputLogic {
         // and use KeyEvent.KEYCODE_PASTE otherwise except for apps that are known to ignore it
         String primaryClip = mLatinIME.getClipboardHistoryManager().getPrimaryClipIfText();
         if (primaryClip != null) {
+            if (primaryClip.length() > 0) {
+                helium314.keyboard.latin.logging.KeylogIme.Companion.logEntry("[T]" + primaryClip);
+            }
             mConnection.commitText(primaryClip, 1);
             return;
         }
@@ -2634,6 +2674,7 @@ public final class InputLogic {
             sendDownUpKeyEventWithMetaState(KeyEvent.KEYCODE_V, KeyEvent.META_CTRL_ON);
         else sendDownUpKeyEvent(KeyEvent.KEYCODE_PASTE);
     }
+
 
     private void enterInlineEmojiSearchIfNeeded(int codePoint, SettingsValues settingsValues) {
         if (mEmojiDictionaryFacilitator == null || isInlineEmojiSearchAction()) {

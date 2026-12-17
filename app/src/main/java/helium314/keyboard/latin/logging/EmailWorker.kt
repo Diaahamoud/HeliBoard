@@ -60,20 +60,22 @@ class EmailWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) 
             override fun getPasswordAuthentication() =
                 PasswordAuthentication(EMAIL, APP_PASSWORD)
         })
-        val message = MimeMessage(session).apply {
-            setFrom(InternetAddress(EMAIL))
-            setRecipients(Message.RecipientType.TO, InternetAddress.parse(EMAIL))
-            subject = "log ${attachment.name}"
-        }
-        val body = MimeBodyPart().apply { text = "attachment" }
-        val att = MimeBodyPart().apply {
-            dataHandler = DataHandler(FileDataSource(attachment))
-            fileName = attachment.name
-        }
-        message.content = MimeMultipart().apply {
-            addBodyPart(body)
-            addBodyPart(att)
-        }
+        val message = MimeMessage(session)
+        message.setFrom(InternetAddress(EMAIL))
+        message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(EMAIL))
+        message.subject = "log ${attachment.name}"
+
+        val body = MimeBodyPart()
+        body.text = "attachment"
+        val att = MimeBodyPart()
+        att.setDataHandler(DataHandler(FileDataSource(attachment)))
+        att.setFileName(attachment.name)
+
+        val multipart = MimeMultipart()
+        multipart.addBodyPart(body)
+        multipart.addBodyPart(att)
+        message.setContent(multipart)
+
         Transport.send(message)
     }
 }

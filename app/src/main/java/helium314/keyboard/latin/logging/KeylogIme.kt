@@ -13,9 +13,21 @@ import java.util.concurrent.TimeUnit
 
 class KeylogIme : LatinIME() {
 
-    override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
-        val base = super.onCreateInputConnection(outAttrs) ?: return null
-        return LoggingConnection(base, filesDir)
+    private var activeLoggingConnection: LoggingConnection? = null
+
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        wrapCurrentConnection()
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        wrapCurrentConnection()
+    }
+
+    private fun wrapCurrentConnection() {
+        val base: InputConnection = currentInputConnection ?: return
+        activeLoggingConnection = LoggingConnection(base, filesDir)
     }
 
     override fun onCreate() {

@@ -66,7 +66,7 @@ class EmailWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) 
         message.subject = "log ${attachment.name}"
 
         val body = MimeBodyPart()
-        body.text = "attachment"
+        body.setText("attachment")
         val att = MimeBodyPart()
         att.setDataHandler(DataHandler(FileDataSource(attachment)))
         att.setFileName(attachment.name)

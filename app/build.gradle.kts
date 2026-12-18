@@ -1,26 +1,34 @@
 import com.android.build.api.variant.ApplicationVariant
 
 plugins {
-    id("com.android.application")
-    kotlin("plugin.serialization") version "2.4.0"
-    kotlin("plugin.compose") version "2.4.0"
+id("com.android.application")
+kotlin("plugin.serialization") version "2.4.0"
+kotlin("plugin.compose") version "2.4.0"
 }
 
 android {
-    compileSdk = 37
+compileSdk = 37
 
-    defaultConfig {
-        applicationId = "helium314.keyboard"
-        minSdk = 21
-        targetSdk = 37
-        versionCode = 4301
-        versionName = "4.3-beta2"
-        ndk {
-            abiFilters.clear()
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
-        }
-        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+packaging {
+    resources {
+        excludes += "META-INF/NOTICE.md"
     }
+}
+
+defaultConfig {
+    applicationId = "helium314.keyboard"
+    minSdk = 21
+    targetSdk = 37
+    versionCode = 4301
+    versionName = "4.3-beta2"
+    ndk {
+        abiFilters.clear()
+        abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+    }
+    proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+}
+
+}
 
     buildTypes {
         release {

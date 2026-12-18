@@ -47,7 +47,7 @@ buildTypes {
         isJniDebuggable = false
     }
     debug {
-        isMinifyEnabled = true
+        isMinifyEnabled = false
         isJniDebuggable = false
         applicationIdSuffix = ".debug"
     }

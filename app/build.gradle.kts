@@ -25,6 +25,7 @@ defaultConfig {
 packaging {
     resources {
         excludes += "META-INF/NOTICE.md"
+        excludes += "META-INF/LICENSE.md"
     }
     jniLibs {
         // shrinks APK by 3 MB, zipped size unchanged
@@ -65,6 +66,7 @@ buildTypes {
 
 androidComponents.onVariants { variant: ApplicationVariant ->
     if (variant.buildType == "debug") {
+        // got a little too big for GitHub after some dependency upgrades, so we remove the largest dictionary
         variant.androidResources.ignoreAssetsPatterns = listOf("main_ro.dict")
         variant.proguardFiles = emptyList()
         //noinspection ProguardAndroidTxtUsage we intentionally use the "normal" file here
@@ -102,6 +104,7 @@ compileOptions {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
+// see https://github.com/HeliBorg/HeliBoard/issues/477
 dependenciesInfo {
     includeInApk = false
     includeInBundle = false

